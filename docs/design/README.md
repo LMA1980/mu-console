@@ -34,7 +34,7 @@ flowchart LR
     end
     W -->|"fetch + streamed SSE"| NGX["Reverse proxy"]
     NGX --> ARC["ActionRunner-controller /api/*"]
-    NGX --> MCC["MuConDe-controller /api/cd/* (read-only)"]
+    NGX --> MCC["MuConDe-controller /api/cd/*"]
 ```
 
 | Crate                 | Path            | Target        | Licence                                       | Responsibility                                                                                        |
@@ -76,7 +76,7 @@ flowchart LR
   - `Session Roles` (`+role` / `Manage Session Roles`) hydrates from `GET /api/auth/session` (`bound_role_specs` + `catalog_role_specs`) without requiring `platform:roles.read`, rendering caller-bound roles interactively and unassigned catalog roles as disabled (`"Unassigned"`).
   - Active renewable `Timed` leases inside their renewal window (`can_renew == true`) expose **`"Renew +15m (Passkey)"`** (`POST /api/auth/roles/{role_id}/renew/start` → `POST /api/auth/roles/{role_id}/renew`) both in a top warning banner and inside `Session Roles`.
   - Successful `Elective` toggle, `Timed` Passkey elevation/renewal, or `Lock All Timed Roles` auto-closes `Session Roles`. WebAuthn cancellation (`NotAllowedError`/`AbortError`) or HTTP failure keeps `Session Roles` open with an inline `role="alert"` error banner preserved across routine SSE frames.
-- **Dashboard `Overview` split**: Separates `Applications` (7 canonical cards: `Continuous Integration`, `Continuous Delivery`, `A|B Deployment`, `Registry`, `Observability`, `Model Runner`, `Platform` with status-linked borders), `Fleet` (`Cluster Host Nodes`, strictly `AuthStatus::Active && ci:nodes.read`), and `Needs Attention` (strictly `AuthStatus::Active`). Anonymous/denied sessions omit `Fleet`, `Needs Attention`, and attention counts, showing `"Degraded Application Status"` when any application reports `Fail`.
+- **Dashboard `Overview` split**: Separates `Services` (`Service Status`, 7 canonical platform service cards: `Continuous Integration`, `Continuous Delivery`, `A|B Deployment`, `Registry`, `Observability`, `Model Runner`, `Platform` with status-linked borders—distinct from individual deployed Applications in `A|B Deploy`, `Observability`, and `Needs Attention`), `Fleet` (`Cluster Host Nodes`, strictly `AuthStatus::Active && ci:nodes.read`), and `Needs Attention` (strictly `AuthStatus::Active`). Anonymous/denied sessions omit `Fleet`, `Needs Attention`, and attention counts, showing `"Degraded Service Status"` when any service reports `Fail`.
 
 See [docs/operator-guide.md](../operator-guide.md) for the step-by-step operator workflow.
 

@@ -31,12 +31,12 @@ All JSON field names and enum variants use `snake_case`, timestamps are Unix epo
   - `GET /api/cd/runs?repo={owner}/{repo}&limit={N}`
   - `GET /api/cd/leases`
   - `GET /api/cd/events` (SSE stream)
-  - Served on a dedicated loopback listener (`MUCONDE_CD_API_ADDR`) behind the reverse proxy (`Authorization: Bearer <token>` loaded from `MUCONDE_CD_API_TOKEN_FILE` plus verified `X-Proxy-Secret` + `X-Forwarded-User` for operator-gated mutations and gate logs).
+  - Served on a dedicated loopback listener (`MUCONDE_CD_API_ADDR`) behind the reverse proxy (`Authorization: Bearer <token>` loaded from `MUCONDE_CD_API_TOKEN_FILE` plus verified `X-Proxy-Secret` + `X-Forwarded-User` for authenticated browser sessions; `mu-cd-controller` prioritizes verified `X-Forwarded-User` + `X-Proxy-Secret` over the service `Authorization: Bearer` header so operator-gated reads and mutations enforce the caller's `mu-auth` policy folio, while `@cd_anon` strips proxy identity headers on anonymous `GET`/`HEAD` requests).
 - **Registry Endpoints (`MuRegist`)**:
   - `GET /api/reg/v1/packages`
   - `GET /api/reg/v1/canaries`
   - `GET /api/reg/v1/cas/status`
-  - Read-only (`GET`/`HEAD`) reverse-proxied from `/api/reg/` (and `/api/v1/registry/`) to `http://127.0.0.1:8443/api/`.
+  - Read-only (`GET`/`HEAD`) reverse-proxied from `/api/reg/` (and `/api/v1/registry/`) to `http://127.0.0.1:8443/api/` with passive `auth_request /oauth2/auth` forwarding (`X-Forwarded-User` + `X-Proxy-Secret` for authenticated sessions; stripped via `@reg_anon`/`@registry_v1_anon` on anonymous reads). Cargo CLI Bearer token pass-through on `/api/v1/crates/*` remains separate on `mu-registry` without browser OAuth2 gating.
 - **Observability & Subsystem Maintenance Endpoints (`MuObserve`)**:
   - `GET /api/obs/v1/smartscape`
   - `GET /api/obs/v1/problems`
