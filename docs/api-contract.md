@@ -210,7 +210,7 @@ Returns the CI scorecard and sparkline history for a repository.
 
 ### `GET /api/repos/{owner}/{repo}/topology`
 
-Returns the railway station graph, active sidings (`branches[]`), and jobs (`trains[]`) for the Trainway panel.
+Returns the pipeline station graph, active and retained branch traces (`branches[]`), jobs (`trains[]`), and upstream push cadence buckets (`push_history[]`) for the Trainway panel.
 
 ```json
 {
@@ -231,6 +231,9 @@ Returns the railway station graph, active sidings (`branches[]`), and jobs (`tra
       "pr_state": "open",
       "pr_number": 7,
       "head_sha": "77777777",
+      "live": true,
+      "push_count": 4,
+      "updated_at_ms": 1793563200000,
       "last_job": {
         "job_id": "job-1793563200-77777777",
         "status": "running",
@@ -247,19 +250,30 @@ Returns the railway station graph, active sidings (`branches[]`), and jobs (`tra
       "commit_sha": "77777777",
       "stage": "clippy-check",
       "node_id": "node-a",
+      "pr_number": 7,
+      "queued_at_ms": 1793563195000,
       "stage_states": [
-        { "station": "fmt-check", "state": "passed", "node_id": null },
+        { "station": "fmt-check", "state": "passed", "node_id": "worker-riscv64" },
         { "station": "clippy-check", "state": "running", "node_id": "node-a" }
       ]
+    }
+  ],
+  "push_history": [
+    {
+      "bucket_start_ms": 1793559600000,
+      "pushes": 6,
+      "branches": ["main", "feat/rvv-gemm"]
     }
   ]
 }
 ```
 
 - `stations[]`: accepts `"name"` (from `ActionRunner-controller`) or `"label"` (from fixtures).
-- `branches[].pr_state`: `"none"` | `"open"` | `"draft"` (aliased to `PrState::Open`) | `"merged"` | `"closed"`.
+- `branches[].pr_state`: `"none"` | `"draft"` (`PrState::Draft`) | `"open"` | `"merged"` | `"closed"`.
+- `branches[].live`, `push_count`, `updated_at_ms`: optional track metadata (`live` defaults to `true`; merged/closed PR branches remain queryable with `live: false` after head-ref deletion).
 - `branches[].last_job`: accepts an object `{"job_id": ...}`, a string `"job-..."`, a `u64`, or `null`.
-- `trains[].stage_states`: accepts `[{"station", "state", "node_id"}]` objects or bare `"passed"` / `"running"` / `"pending"` / `"failed"` / `"skipped"` strings.
+- `trains[].stage_states`: accepts `[{"station", "state", "node_id"}]` objects or bare `"passed"` / `"running"` / `"pending"` / `"failed"` / `"skipped"` strings. Per-stage `node_id` values are populated only when `ci:unredacted.read` or verified peer mTLS is held, and redacted to `null` otherwise.
+- `push_history[]`: oldest-to-newest upstream push cadence buckets (`bucket_start_ms`, `pushes`, `branches`).
 
 ______________________________________________________________________
 

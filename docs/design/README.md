@@ -145,19 +145,21 @@ See [docs/operator-guide.md](../operator-guide.md) for the step-by-step operator
 
 ## 5. Components
 
-| #   | Component                      | Behaviour                                                                                                      | Data                                |
-| --- | ------------------------------ | -------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| C1  | Area navigation                | Selector positions: Overview, CI, CD, Observe, Fleet. Exactly one active. Keyboard `[` / `]`.                  | `DataEvent` alert badges            |
-| C2  | Breadcrumb                     | Built from `#/{area}/{owner}/{repo}/{branch}/{job}/{stage}`; `Esc` moves up; legacy `#/jobs/{id}` redirects    | Router                              |
-| C3  | Repository & submodule stepper | Outer = repo, inner = submodule; drives breadcrumb, carousel, Trainway and Delivery                            | `/api/repos`, topology, `/api/cd/*` |
-| C4  | Scorecard carousel             | Twin-metric panel per repo, paged by prev/next controls, `←` / `→` keys, or swipe                              | `RepoScore`                         |
-| C5  | Trainway (CI)                  | Railway view of branches, sidings, stage stations, running jobs, and guarded job restart (`c5-restart-switch`) | Topology + job / stage SSE          |
-| C6  | Delivery IT gate (CD)          | Live integration-test checkpoint track, gate promote/rollback status, and log excerpt pager                    | Deployment gate + IT progress SSE   |
+| #   | Component                      | Behaviour                                                                                                                                                                                                  | Data                                |
+| --- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| C1  | Area navigation                | Selector positions: Overview, CI, CD, Observe, Fleet. Exactly one active. Keyboard `[` / `]`.                                                                                                              | `DataEvent` alert badges            |
+| C2  | Breadcrumb                     | Built from `#/{area}/{owner}/{repo}/{branch}/{job}/{stage}`; `Esc` moves up; legacy `#/jobs/{id}` redirects                                                                                                | Router                              |
+| C3  | Repository & submodule stepper | Outer = repo, inner = submodule; drives breadcrumb, carousel, Trainway and Delivery                                                                                                                        | `/api/repos`, topology, `/api/cd/*` |
+| C4  | Scorecard carousel             | Twin-metric panel per repo, paged by prev/next controls, `←` / `→` keys, or swipe                                                                                                                          | `RepoScore`                         |
+| C5  | Trainway (CI)                  | 2.5D `(Step = X, Worker Node = Y, Branch over Time = Z)` execution matrix, fork/merge connectors, `PR #N` lifecycle badges, upstream push cadence histogram, and guarded job restart (`c5-restart-switch`) | Topology + job / stage SSE          |
+| C6  | Delivery IT gate (CD)          | Live integration-test checkpoint track, gate promote/rollback status, and log excerpt pager                                                                                                                | Deployment gate + IT progress SSE   |
 
 ### 5.1 Trainway
 
-- **Main line:** default branch (`main`). **Stations:** pipeline stages from `.actionrunner` (`PUSH → FMT → CLIPPY → AUDIT → COV → BENCH → RELEASE → MERGE`). **Sidings:** `feat/**` branches and open PRs curving off the fork point and rejoining at `MERGE`. **Trains:** CI jobs tagged with worker nodes (`NODE-A`, `WORKER-RV64`).
-- Lanes are assigned deterministically as a pure function of repository topology, fitting `main` + 4 sidings on desktop (`main` + 2 on phone) with overflow summarised as `YARD +N`.
+- **3-axis oblique projection:** **X** plots dynamic CI workflow steps (`topology.stations`, e.g. `FMT → CLIPPY → AUDIT → COV → BENCH → RELEASE → MIRI`), **Y** plots assigned worker nodes (`NODE-A`, `WORKER-RISCV64`, or collapsed `ASSIGNED` on public/redacted sessions lacking `ci:nodes.read`/`ci:unredacted.read`), and **Z** stacks branch slices chronologically from `main` (`Z0`) outward with depth offset `(z * dx, -z * dy)`.
+- **PR, fork & merge geometry:** Each branch slice renders 3D fork and merge connectors relative to `main` (`Z0`), a status badge (`DRAFT`, `OPEN`, `MERGED`, `CLOSED`, or `UPSTREAM · K pushes` for tracked pre-PR feature branches), and stage-by-node execution nodes plotted at `(station_col, node_row)`.
+- **Push cadence histogram & history scope:** An upstream push-cadence bar chart summarizes push activity over time (`push_history[]`). The track scope defaults to **Live Branches** (`c5-scope:live`) and toggles to **+ Merged History** (`c5-scope:all`) to inspect retained merged and closed PR slices along `Z`.
+- **Responsive lane budget:** Slices are assigned deterministically as a pure function of repository topology, fitting `main` + 4 branch slices on desktop (`main` + 2 on phone) with overflow summarised as `YARD +N`.
 
 ### 5.2 Delivery: integration-test gate
 
