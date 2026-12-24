@@ -153,6 +153,10 @@ function __wbg_get_imports() {
             getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
             getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
         }, arguments); },
+        __wbg_getSelection_8071c8e9586b26ac: function() { return handleError(function (arg0) {
+            const ret = arg0.getSelection();
+            return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
+        }, arguments); },
         __wbg_get_31af05bd4842a84f: function() { return handleError(function (arg0, arg1) {
             const ret = Reflect.get(arg0, arg1);
             return ret;
@@ -190,6 +194,9 @@ function __wbg_get_imports() {
         __wbg_innerWidth_1bc526614080537c: function() { return handleError(function (arg0) {
             const ret = arg0.innerWidth;
             return ret;
+        }, arguments); },
+        __wbg_insertAdjacentHTML_2c001ca7f5b00fee: function() { return handleError(function (arg0, arg1, arg2, arg3, arg4) {
+            arg0.insertAdjacentHTML(getStringFromWasm0(arg1, arg2), getStringFromWasm0(arg3, arg4));
         }, arguments); },
         __wbg_instanceof_ArrayBuffer_a99f175873e5d9b8: function(arg0) {
             let result;
@@ -263,6 +270,10 @@ function __wbg_get_imports() {
         },
         __wbg_isArray_e15a2ff68ffdbef2: function(arg0) {
             const ret = Array.isArray(arg0);
+            return ret;
+        },
+        __wbg_isCollapsed_87fb635e72a9fdd3: function(arg0) {
+            const ret = arg0.isCollapsed;
             return ret;
         },
         __wbg_is_4b278c0bd3caba97: function(arg0, arg1) {
@@ -370,6 +381,10 @@ function __wbg_get_imports() {
             const ret = arg0.querySelector(getStringFromWasm0(arg1, arg2));
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         }, arguments); },
+        __wbg_rangeCount_84ef83b12c849762: function(arg0) {
+            const ret = arg0.rangeCount;
+            return ret;
+        },
         __wbg_reject_1548d2ad77237dc9: function(arg0) {
             const ret = Promise.reject(arg0);
             return ret;
@@ -380,6 +395,9 @@ function __wbg_get_imports() {
         __wbg_removeItem_f7b602722ed566dd: function() { return handleError(function (arg0, arg1, arg2) {
             arg0.removeItem(getStringFromWasm0(arg1, arg2));
         }, arguments); },
+        __wbg_remove_9a5288388316028c: function(arg0) {
+            arg0.remove();
+        },
         __wbg_replaceState_8814bbf1e44e1990: function() { return handleError(function (arg0, arg1, arg2, arg3, arg4, arg5) {
             arg0.replaceState(arg1, getStringFromWasm0(arg2, arg3), arg4 === 0 ? undefined : getStringFromWasm0(arg4, arg5));
         }, arguments); },
@@ -444,6 +462,9 @@ function __wbg_get_imports() {
         },
         __wbg_set_onmessage_2f9c1243dc2af4ec: function(arg0, arg1) {
             arg0.onmessage = arg1;
+        },
+        __wbg_set_outerHTML_de3df218d016d828: function(arg0, arg1, arg2) {
+            arg0.outerHTML = getStringFromWasm0(arg1, arg2);
         },
         __wbg_set_scrollTop_21eeb4579f62dfe2: function(arg0, arg1) {
             arg0.scrollTop = arg1;
