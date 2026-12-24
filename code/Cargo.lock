@@ -84,7 +84,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "mu-console-data"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "js-sys",
  "mu-console-protocol",
@@ -106,7 +106,7 @@ dependencies = [
 
 [[package]]
 name = "mu-console-protocol"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "postcard",
  "serde",
@@ -114,7 +114,7 @@ dependencies = [
 
 [[package]]
 name = "mu-console-smoke"
-version = "0.1.4"
+version = "0.1.5"
 
 [[package]]
 name = "mu-console-theme"
