@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/check-dist-freshness.sh: Verify that dist/ is up-to-date with code/ui and code/data
+# scripts/check-dist-freshness.sh: Verify that dist/ is up-to-date with all 5 submodules
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -17,15 +17,17 @@ for f in dist/muconsole-ui_bg.wasm dist/muconsole-data_bg.wasm dist/muconsole-ui
 done
 
 if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    DIST_TS=$(git log -1 --format="%ct" -- dist/muconsole-ui_bg.wasm dist/muconsole-data_bg.wasm dist/muconsole-data_loader.js dist/index.html 2>/dev/null || echo 0)
-    UI_TS=$(git log -1 --format="%ct" -- code/ui 2>/dev/null || echo 0)
-    DATA_TS=$(git log -1 --format="%ct" -- code/data 2>/dev/null || echo 0)
-
-    if [ "$UI_TS" -gt "$DIST_TS" ] || [ "$DATA_TS" -gt "$DIST_TS" ]; then
-        echo "ERROR: dist/ is older than code/ui or code/data submodules in git history!" >&2
-        echo "  dist/ timestamp:     $DIST_TS" >&2
-        echo "  code/ui timestamp:   $UI_TS" >&2
-        echo "  code/data timestamp: $DATA_TS" >&2
+    DIST_TS=$(git log -1 --format="%ct" -- dist/muconsole-ui_bg.wasm dist/muconsole-data_bg.wasm dist/muconsole-data_loader.js dist/tokens.css dist/index.html 2>/dev/null || echo 0)
+    STALE=0
+    for sub in code/protocol code/theme code/layout code/data code/ui; do
+        SUB_TS=$(git log -1 --format="%ct" -- "$sub" 2>/dev/null || echo 0)
+        if [ "$SUB_TS" -gt "$DIST_TS" ]; then
+            echo "ERROR: dist/ is older than $sub submodule in git history ($SUB_TS > $DIST_TS)!" >&2
+            STALE=1
+        fi
+    done
+    if [ "$STALE" -ne 0 ]; then
+        echo "  dist/ timestamp: $DIST_TS" >&2
         echo "Run ./scripts/build-dist.sh and commit the updated dist/ files." >&2
         exit 1
     fi
